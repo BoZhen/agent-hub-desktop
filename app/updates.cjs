@@ -10,7 +10,7 @@ const { promisify } = require('node:util');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 
-const REPO = 'BoZhen/agent-hub';
+const REPO = 'BoZhen/agent-hub-desktop';
 const API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=50';
 const SOURCE = 'https://github.com/' + REPO + '/releases/download/';
 const HOSTS = new Set(['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com', 'github-releases.githubusercontent.com']);
@@ -155,7 +155,7 @@ class Updater {
     fs.writeFileSync(this.config, JSON.stringify(this.prefs), {mode:0o600});
   }
   state() {
-    return { current:this.version, phase:this.phase, auto:this.prefs.auto, checked:this.prefs.checked,
+    return { current:this.version, repository:REPO, phase:this.phase, auto:this.prefs.auto, checked:this.prefs.checked,
       mac:process.platform === 'darwin', platform:process.platform === 'darwin'
         ? (process.arch === 'arm64' ? 'macOS · Apple 芯片' : 'macOS · Intel') : 'Linux x86-64',
       version:this.candidate?.version, size:this.candidate?.size, received:this.received || 0, message:this.message,

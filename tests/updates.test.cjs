@@ -14,7 +14,7 @@ const filename = v => 'agent-hub-desktop_' + v + '_amd64.deb';
 function release(v = '0.1.1', data = Buffer.from('package')) {
   const tag = 'desktop-v' + v;
   const asset = name => ({name, state:'uploaded', size:data.length, digest:'sha256:' + hash(data),
-    browser_download_url:'https://github.com/BoZhen/agent-hub/releases/download/' + tag + '/' + name});
+    browser_download_url:'https://github.com/BoZhen/agent-hub-desktop/releases/download/' + tag + '/' + name});
   return { tag_name:tag, assets:[asset(filename(v)), asset('SHA256SUMS')] };
 }
 function fixture(t) {
@@ -141,7 +141,7 @@ test('macOS selects only the matching CPU and stable disk image in a mixed relea
   const item = release('0.1.4');
   function mac(arch) {
     const name='agent-hub-desktop-0.1.4-mac-'+arch+'.dmg';
-    return {...item.assets[0], name, browser_download_url:'https://github.com/BoZhen/agent-hub/releases/download/desktop-v0.1.4/'+name};
+    return {...item.assets[0], name, browser_download_url:'https://github.com/BoZhen/agent-hub-desktop/releases/download/desktop-v0.1.4/'+name};
   }
   item.assets.push(mac('arm64'));
   assert.equal(findRelease([item],'0.1.3','darwin','x64').phase,'unpublished');
@@ -151,4 +151,20 @@ test('macOS selects only the matching CPU and stable disk image in a mixed relea
   assert.equal(findRelease([item],'0.1.4','darwin','arm64').phase,'current');
   item.assets.at(-1).browser_download_url='https://example.com/fake.dmg';
   assert.throws(()=>findRelease([item],'0.1.3','darwin','arm64'),/地址/);
+});
+
+test('0.1.6 queries and displays the standalone repository and rejects mismatched assets',async t=>{
+  const a=fixture(t);
+  a.releases=[release('0.1.6')];
+  await a.u.check();
+  assert.deepEqual(a.requests, ['https://api.github.com/repos/BoZhen/agent-hub-desktop/releases?per_page=50']);
+  assert.equal(a.u.state().repository,'BoZhen/agent-hub-desktop');
+  assert.equal(a.u.state().version,'0.1.6');
+  const item=release('0.1.6');
+  item.tag_name='v0.1.6';
+  for (const asset of item.assets) asset.browser_download_url=asset.browser_download_url.replace('/desktop-v','/v');
+  assert.equal(findRelease([item],'0.1.5','linux','x64').candidate.version,'0.1.6');
+  assert.equal(findRelease([item],'0.1.6','linux','x64').phase,'current');
+  item.assets[0].browser_download_url=item.assets[0].browser_download_url.replace('agent-hub-desktop/','agent-hub/');
+  assert.throws(()=>findRelease([item],'0.1.5','linux','x64'),/地址/);
 });

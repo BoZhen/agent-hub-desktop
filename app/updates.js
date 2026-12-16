@@ -20,7 +20,7 @@ function render(s) {
   $('feedback').textContent = s.message;
   $('version').textContent = '当前版本 ' + s.current + '  ·  ' + s.platform;
   $('install').textContent = s.mac ? '打开磁盘映像' : '打开系统安装器';
-  $('timestamp').textContent = 'GitHub · BoZhen/agent-hub' + (s.checked ? '  ·  上次检查 ' + new Date(s.checked).toLocaleString('zh-CN') : '');
+  $('timestamp').textContent = 'GitHub · ' + s.repository + (s.checked ? '  ·  上次检查 ' + new Date(s.checked).toLocaleString('zh-CN') : '');
   $('auto').checked = s.auto;
   $('progress').hidden = s.phase !== 'downloading';
   $('progress').max = s.size || 1;

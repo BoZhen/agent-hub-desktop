@@ -2,9 +2,11 @@
 
 支持 **macOS 13 及以上的 Apple 芯片 Mac** 和 **Ubuntu 24.04、KDE neon 的 x86-64 电脑**。安装包包含 Electron、独立的 Python 运行环境、Agent Hub 后端、Web Terminal、Web File Manager、tmux 和本地预览资源。无需克隆仓库，也无需预装 Python、Node.js、uv 或 tmux。
 
+[下载最新稳定版](https://github.com/BoZhen/agent-hub-desktop/releases/latest) · [版本记录](https://github.com/BoZhen/agent-hub-desktop/releases)
+
 ## 在 Mac 上安装
 
-1. 下载 `agent-hub-desktop-0.1.5-mac-arm64.dmg`。若同时下载了同名的 `.dmg.sha256` 校验文件，在下载目录运行 `shasum -a 256 -c agent-hub-desktop-0.1.5-mac-arm64.dmg.sha256`。
+1. 下载 [Mac 安装包](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-desktop-0.1.6-mac-arm64.dmg)。若同时下载了 [SHA-256 校验文件](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-desktop-0.1.6-mac-arm64.dmg.sha256)，在下载目录运行 `shasum -a 256 -c agent-hub-desktop-0.1.6-mac-arm64.dmg.sha256`。
 2. 打开磁盘映像，把 **Agent Hub** 拖到 **Applications（应用程序）**。拷贝完成后推出磁盘映像，从“应用程序”打开。完成安装后再设置 CLI 接入，确保配置指向安装位置。
 3. 当前版本使用临时签名，未经 Apple 公证。如果系统提示无法验证开发者，确认来源可信后，按照 [Apple 的打开说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac) 在“系统设置 → 隐私与安全性”中选择“仍要打开”。
 4. 首次使用可选 **New session → Shell** 打开本机终端。Mac 的 **⌘,** 打开接入设置，**⌘R** 刷新，**⌘⌥U** 检查更新。关闭主窗口会隐藏工作台，点 Dock 图标即可重新显示。按 **⌘Q** 退出应用和内置服务。
@@ -17,13 +19,13 @@ TMUX_TMPDIR="/private/tmp/agent-hub-$(id -u)" "/Applications/Agent Hub.app/Conte
 
 ## 在 Linux 上安装
 
-把 `agent-hub-desktop_0.1.5_amd64.deb` 拷到目标电脑。在安装包所在目录执行
+下载 [Linux 安装包](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-desktop_0.1.6_amd64.deb)，并拷到目标电脑。在安装包所在目录执行
 
 ```sh
-sudo apt install ./agent-hub-desktop_0.1.5_amd64.deb
+sudo apt install ./agent-hub-desktop_0.1.6_amd64.deb
 ```
 
-如果同时下载了 `SHA256SUMS`，可先在同一目录执行 `sha256sum --ignore-missing -c SHA256SUMS`。apt 会安装缺少的系统图形库，首次安装可能需要联网。安装后从应用菜单选择 **Agent Hub**，或在终端运行 `agent-hub-desktop`。请使用普通桌面用户启动。
+如果同时下载了 [SHA256SUMS](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/SHA256SUMS)，可先在同一目录执行 `sha256sum --ignore-missing -c SHA256SUMS`。apt 会安装缺少的系统图形库，首次安装可能需要联网。安装后从应用菜单选择 **Agent Hub**，或在终端运行 `agent-hub-desktop`。请使用普通桌面用户启动。
 
 ## 通过 Nebula 连接远程电脑
 
@@ -46,13 +48,13 @@ sudo apt install ./agent-hub-desktop_0.1.5_amd64.deb
 
 ## 检查更新
 
-从 0.1.0 升级时请先手动安装一次新版，安装完成后退出并重新打开应用。后续可通过 **帮助 → 检查更新** 查询当前平台的稳定版。Linux 可按 **Ctrl+Alt+U**，Mac 可按 **⌘⌥U**。
+从 0.1.6 起，桌面版从 [BoZhen/agent-hub-desktop](https://github.com/BoZhen/agent-hub-desktop/releases) 检查更新。旧版如果未收到更新提醒，可手动下载并安装一次新版，退出旧版后重新打开。可通过 **帮助 → 检查更新** 查询当前平台的稳定版。Linux 可按 **Ctrl+Alt+U**，Mac 可按 **⌘⌥U**。
 
 桌面版默认在启动 20 秒后检查 GitHub 上的公开稳定版，成功检查后 24 小时内不再自动检查。应用持续运行时也会检查。每个新版本提醒一次。可在更新窗口关闭自动检查，手动检查仍可用。检查不上传会话内容或用户配置，也不会自动下载或安装。离线不影响工作台。
 
 点击 **下载并校验** 后，应用会核对 SHA-256。Linux 还会核对包名、版本和架构，Mac 会调用系统工具校验磁盘映像。Mac 更新时请先打开已校验的映像，再按 ⌘Q 退出旧版本，把新应用拖到“应用程序”替换旧版。安装包保存在应用设置目录的 `updates/` 下。应用更新不替换单独部署的 Hub 服务。
 
-桌面源码独立维护。为兼容已安装的客户端，更新来源仍是原有的 GitHub 仓库，构建本身不会上传任何文件。发布者需在 [BoZhen/agent-hub 的 Releases](https://github.com/BoZhen/agent-hub/releases) 创建公开正式版，建议使用 `desktop-v0.1.5` 这样的标签，并上传同版 `agent-hub-desktop_0.1.5_amd64.deb` 、`agent-hub-desktop-0.1.5-mac-arm64.dmg` 和 `SHA256SUMS`。推送代码或只打标签不会触发提醒。未找到匹配的安装包时，应用显示“暂未发布桌面安装包”。
+发布者使用与应用版本一致的标签（例如 `v0.1.6`），在独立仓库创建正式 Release，并上传对应的 `.deb`、`.dmg`、`.dmg.sha256` 和 `SHA256SUMS`。推送代码或只打标签不会触发提醒。
 
 ## 数据与接入
 
@@ -89,7 +91,7 @@ bash build-linux.sh
 
 ```sh
 bash build-mac.sh
-node mac/verify-dmg.cjs dist/agent-hub-desktop-0.1.5-mac-arm64.dmg
+node mac/verify-dmg.cjs dist/agent-hub-desktop-0.1.6-mac-arm64.dmg
 ```
 
 镜像布局和离线签名测试改编自 Codex Console Desktop，许可见 `mac/LICENSE.codex-console-desktop`。在 Linux 上校验镜像和签名哈希无法代替 macOS 的原生检查。在 Mac 上可执行 `codesign --verify --deep --strict --verbose=2 "/Applications/Agent Hub.app"`，再实际打开并测试终端。

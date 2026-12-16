@@ -4,7 +4,7 @@
   "desktopName": "agent-hub-desktop.desktop",
   "description": "Agent Hub workspace with remote access and a private local backend",
   "private": true,
-  "version": "0.1.5",
+  "version": "0.1.6",
   "license": "MIT",
   "main": "main.cjs"
 }
