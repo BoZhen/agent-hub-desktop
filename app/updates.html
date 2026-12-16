@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>软件更新</title>
+  <link rel="stylesheet" href="desktop.css">
+  <script defer src="updates.js"></script>
+</head>
+<body class="updates">
+  <main>
+    <header><img src="icon.png" width="40" height="40" alt="">
+      <div><h1>Agent Hub</h1><p id="version">桌面版</p></div>
+    </header>
+    <section aria-live="polite">
+      <h2 id="phase">正在检查更新…</h2>
+      <p id="detail"></p>
+      <progress hidden id="progress" aria-label="下载进度"></progress>
+      <p id="feedback" class="error"></p>
+    </section>
+    <label><input type="checkbox" id="auto">每天自动检查，有新版时提醒我</label>
+    <p id="timestamp">更新来源为 GitHub · BoZhen/agent-hub</p>
+    <footer>
+      <button id="check">重新检查</button>
+      <button id="reveal" hidden>显示文件</button>
+      <button id="cancel" hidden>取消下载</button>
+      <button id="close">关闭</button>
+      <button class="primary" id="download" hidden>下载并校验</button>
+      <button class="primary" id="install" hidden>打开系统安装器</button>
+    </footer>
+  </main>
+</body>
+</html>

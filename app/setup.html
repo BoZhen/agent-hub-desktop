@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>接入命令行工具</title>
+  <link rel="stylesheet" href="desktop.css">
+  <script defer src="setup.js"></script>
+</head>
+<body class="setup">
+  <main>
+    <header><img src="icon.png" width="38" height="38" alt="">
+      <div><h1>接入命令行工具</h1><p>Agent Hub · 内置服务</p></div>
+    </header>
+    <p class="intro">安装并登录工具后，启用接入即可跟踪会话、查看进度和处理审批。也可以直接在工作台用 <strong>New session → Shell</strong> 打开终端。</p>
+    <section id="tools" aria-label="本机工具"></section>
+    <p role="status" id="message">正在检测本机工具…</p>
+    <footer><button id="refresh">重新检测</button><button class="primary" id="done">完成</button></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% import "_macros.html" as icons %}
+
+{# One dense session row for the sidebar. Everything the JavaScript needs
+   lives in data-* attributes; actions are dispatched by data-action.
+   Only ended sessions offer deletion. #}
+{% macro session_card(s, terminal_url) %}
+  {% set tool_family = 'claude' if (s.tool or '').startswith('claude') else ('codex' if 'codex' in (s.tool or '') or (s.tool or '').startswith('omx') else ('pi' if (s.tool or '').startswith('pi') else ('opencode' if (s.tool or '').startswith('opencode') else ('kimi' if (s.tool or '').startswith('kimi') else 'other')))) %}
+  {% set display_name = s.title or s.tmux_session or s.hostname %}
+  {% set status = 'waiting' if s.pending_tool else ('running' if s.running_tool else s.status) %}
+  {% set labels = {'waiting': 'Waiting', 'running': 'Running', 'active': 'Active', 'idle': 'Idle', 'stopped': 'Ended'} %}
+  {% set live = status in ('waiting', 'running', 'active') %}
+  <div class="session-row{% if s.pending_tool %} is-waiting{% endif %}{% if s.parent_session_id %} subagent{% endif %}"
+       id="card-{{ s.session_id }}"
+       data-sid="{{ s.session_id }}"
+       data-parent-sid="{{ s.parent_session_id or '' }}"
+       data-tool="{{ s.tool or '' }}"
+       data-tool-family="{{ tool_family }}"
+       data-project="{{ s.cwd | basename }}"
+       data-cwd="{{ s.cwd }}"
+       data-host="{{ s.hostname }}"
+       data-session-name="{{ display_name }}"
+       data-title="{{ s.title or '' }}"
+       data-model="{{ s.model or '' }}"
+       data-status="{{ status }}"
+       data-pending="{{ 1 if s.pending_tool else 0 }}"
+       data-pinned="{{ 1 if s.pinned else 0 }}"
+       data-transferred="{{ 1 if s.transferred else 0 }}"
+       data-tmux="{{ s.tmux_session or '' }}">
+    <button type="button" class="session-select" data-action="open" aria-label="Open {{ display_name }}">
+      <span class="session-tool" aria-hidden="true">{{ icons.tool_icon(s.tool) }}</span>
+      <span class="session-body">
+        <span class="session-line1">
+          <span class="dot dot-{{ status }}" data-role="dot"></span>
+          <span class="session-name" data-role="name" title="{{ s.tmux_session or '' }}">{{ display_name }}</span>
+          {% if s.parent_session_id %}<span class="badge">sub</span>{% endif %}
+          {% if s.tool == 'claude2' %}<span class="badge" title="Second Claude account">account 2</span>{% endif %}
+          {% if s.tool == 'claude3' %}<span class="badge" title="Third Claude account">account 3</span>{% endif %}
+          {% if s.transferred %}<span class="badge" title="Discovered from a tmux pane">tmux</span>{% endif %}
+          <span class="session-state" data-role="state-label">{% if s.running_tool %}Running {{ s.running_tool }}{% else %}{{ labels.get(status, status) }}{% endif %}</span>
+        </span>
+        <span data-role="session-detail">
+          {% if s.pending_detail %}<span class="session-line2 is-detail" data-role="pending-detail">{{ s.pending_detail }}</span>{% endif %}
+          {% if s.pending_always_label %}<span class="session-line2 is-scope" data-role="always-label" title="{{ s.pending_always_label }}">Always: {{ s.pending_always_label }}</span>{% endif %}
+        </span>
+        <span class="session-line2" data-role="event-line">
+          {%- if s.recent_events -%}
+            {%- set e = s.recent_events[0] -%}
+            {%- set verbs = {
+              'PreToolUse': e.tool_name or 'Tool',
+              'PostToolUse': (e.tool_name or 'Tool') ~ ' done',
+              'PostToolUseFailure': (e.tool_name or 'Tool') ~ ' failed',
+              'UserPromptSubmit': 'Prompt',
+              'Stop': 'Idle',
+              'StopFailure': 'Idle',
+              'Interrupt': 'Idle',
+              'SessionStart': 'Started',
+              'SubagentStop': 'Subagent done',
+              'Notification': 'Notice',
+              'PreCompact': 'Compacting',
+            } -%}
+            <span class="verb">{{ verbs.get(e.event_type, e.event_type) }}</span> {{ e.summary or '' }}
+          {%- elif s.history_missing -%}
+            No saved conversation
+          {%- elif status == 'stopped' -%}
+            Ended {{ ((s.stopped_at or s.last_seen_at or '')|string)[:16]|replace('T', ' ') }}
+          {%- elif status == 'idle' -%}
+            Last seen {{ (s.last_seen_at|string)[:16]|replace('T', ' ') }}
+          {%- elif tool_family == 'codex' -%}
+            State comes from the terminal
+          {%- else -%}
+            No events yet
+          {%- endif -%}
+        </span>
+      </span>
+    </button>
+    <div class="session-approve" data-role="approve-host">
+      {% if s.pending_tool and s.tmux_session %}
+      <button type="button" class="btn btn-sm btn-approve" data-action="approve">Approve</button>
+      {% if s.pending_always_label %}<button type="button" class="btn btn-sm btn-always" data-action="approve-always" title="{{ s.pending_always_label }}">Always</button>{% endif %}
+      {% endif %}
+    </div>
+    <div class="session-actions">
+      <button type="button" class="btn icon-btn" data-action="rename" title="Rename"><svg class="icon icon-sm"><use href="#i-edit"/></svg></button>
+      {% if status != 'stopped' %}<button type="button" class="btn icon-btn{% if s.pinned %} is-pinned{% endif %}" data-action="pin" title="{% if s.pinned %}Unpin{% else %}Pin to top of project{% endif %}"><svg class="icon icon-sm"><use href="#i-pin"/></svg></button>{% endif %}
+      <button type="button" class="btn icon-btn" data-action="inspect" title="Details"><svg class="icon icon-sm"><use href="#i-info"/></svg></button>
+      {% if s.tmux_session and status != 'stopped' %}<a class="btn icon-btn" href="{{ terminal_url }}/?attach={{ s.tmux_session }}" target="_blank" title="Open in a new tab"><svg class="icon icon-sm"><use href="#i-external"/></svg></a>{% endif %}
+      {% if s.tool and 'claude' in s.tool and s.tmux_session and not s.transferred and live %}<button type="button" class="btn icon-btn" data-action="fork" title="Fork into a new tmux"><svg class="icon icon-sm"><use href="#i-fork"/></svg></button>{% endif %}
+      {% if status != 'stopped' and tool_family in ('claude', 'codex', 'pi', 'opencode', 'kimi') and s.tmux_session and not s.parent_session_id and not s.session_id.startswith('codex-') %}<button type="button" class="btn icon-btn" data-action="restart" title="Restart the CLI, resuming this conversation (picks up an update)"><svg class="icon icon-sm"><use href="#i-refresh"/></svg></button>{% endif %}
+      {% if status == 'stopped' and not s.history_missing and tool_family in ('claude', 'codex', 'pi', 'opencode', 'kimi') %}<button type="button" class="btn icon-btn" data-action="resume" title="Resume in a new tmux"><svg class="icon icon-sm"><use href="#i-play"/></svg></button>{% endif %}
+      {% if status == 'stopped' %}
+        <button type="button" class="btn icon-btn btn-danger" data-action="delete" title="Delete record"><svg class="icon icon-sm"><use href="#i-trash"/></svg></button>
+      {% elif s.tmux_session and not s.parent_session_id %}
+        <button type="button" class="btn icon-btn btn-danger" data-action="end" title="End session and keep history"><svg class="icon icon-sm"><use href="#i-power"/></svg></button>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}

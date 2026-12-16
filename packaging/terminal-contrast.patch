@@ -1,0 +1,36 @@
+diff --git a/static/themes.js b/static/themes.js
+index f8f79ba..7fcea3f 100644
+--- a/static/themes.js
++++ b/static/themes.js
+@@ -51,7 +51,13 @@
+   function xtermTheme(id) {
+     const t = THEMES[id];
+     const a = t.ansi;
++    // Codex can retain the light prompt background (SGR 48;5;255) it
++    // chose in another terminal. Use the theme's raised panel colour for
++    // that slot. xterm re-renders existing rows when the palette changes.
++    const extendedAnsi = [];
++    if (t.tone === 'dark') extendedAnsi[255 - 16] = t.css[3];
+     return {
++      extendedAnsi,
+       background: t.css[0], foreground: t.css[5],
+       cursor: t.css[7], cursorAccent: t.css[0],
+       selectionBackground: t.css[7] + '44', selectionInactiveBackground: t.css[7] + '22',
+@@ -60,13 +66,10 @@
+     };
+   }
+ 
+-  /* xterm's minimumContrastRatio for a theme. A TUI may paint text in exact
+-     RGB colours chosen for a dark background, white among them, which no
+-     palette entry can remap; on a light theme xterm darkens any such
+-     colour until it reaches 4.5:1 against its background (the WCAG AA
+-     level for text). Dark themes keep every colour as sent. */
+-  function minimumContrast(id) {
+-    return THEMES[id].tone === 'light' ? 4.5 : 1;
++  /* An explicit RGB background can disagree with either theme. Let xterm
++     pick a readable foreground for each cell in both DOM and WebGL. */
++  function minimumContrast() {
++    return 4.5;
+   }
+ 
+   function persist(id) {

@@ -1,0 +1,7 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+# Only the root-installed executable needs Chromium's user namespace sandbox.
+profile agent-hub-desktop /opt/agent-hub-desktop/agent-hub-desktop flags=(unconfined) {
+  userns,
+}

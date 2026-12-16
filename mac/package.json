@@ -1,0 +1,9 @@
+{
+  "name": "agent-hub-mac-packaging",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@electron/packager": "20.3.0",
+    "playwright-core": "1.64.1"
+  }
+}

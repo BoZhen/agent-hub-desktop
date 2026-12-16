@@ -1,0 +1,6 @@
+#!/bin/sh
+# Private fallback for machines without tmux. Keep its libraries off the
+# environment of the shell and any applications it launches.
+set -eu
+dir=$(CDPATH='' cd -- "$(dirname -- "$0")/../tmux" && pwd)
+exec /lib64/ld-linux-x86-64.so.2 --library-path "$dir" "$dir/tmux" "$@"

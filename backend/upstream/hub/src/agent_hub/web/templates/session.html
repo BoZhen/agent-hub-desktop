@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% import "_macros.html" as icons %}
+{% block title %}{{ session.tmux_session or session.hostname }} — Agent Hub{% endblock %}
+{% block page_title %}{{ session.tmux_session or session.hostname }}{% endblock %}
+{% block page_actions %}
+  {% if session.tmux_session and session.status != 'stopped' %}<a class="btn" href="/?session={{ session.session_id }}"><svg class="icon"><use href="#i-terminal"/></svg>Open terminal</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% set status = 'waiting' if session.pending_tool else ('running' if session.running_tool else session.status) %}
+{% set labels = {'waiting': 'Waiting', 'running': 'Running', 'active': 'Active', 'idle': 'Idle', 'stopped': 'Ended'} %}
+<div class="page">
+  <section class="card">
+    <div class="session-head">
+      <span class="session-tool" aria-hidden="true">{{ icons.tool_icon(session.tool) }}</span>
+      <h1>{{ session.title or session.tmux_session or session.hostname }}</h1>
+      <span class="dot dot-{{ status }}" id="dot-{{ session.session_id }}"></span>
+      <span class="session-state" id="state-{{ session.session_id }}">{% if session.running_tool %}Running {{ session.running_tool }} for {{ session.running_elapsed_label }}{% else %}{{ labels.get(status, status) }}{% endif %}</span>
+    </div>
+
+    {% if session.pending_tool %}
+    <div class="pending-box" id="pending-{{ session.session_id }}">
+      <strong>Waiting for approval</strong> · {{ session.pending_tool }}{% if session.pending_detail %}<br>{{ session.pending_detail }}{% endif %}
+      {% if session.pending_always_label %}<br><span class="mono">Always: {{ session.pending_always_label }}</span>{% endif %}
+    </div>
+    {% endif %}
+
+    <dl class="kv kv-wide" style="margin-top:12px">
+      <dt>Directory</dt><dd>{{ session.cwd }}</dd>
+      <dt>Host</dt><dd>{{ session.hostname }}</dd>
+      <dt>Model</dt><dd>{{ session.model or '—' }}</dd>
+      <dt>tmux</dt><dd>{{ session.tmux_session or '—' }}</dd>
+      <dt>Started</dt><dd>{{ (session.started_at|string)[:19]|replace('T', ' ') }}</dd>
+      <dt>Last seen</dt><dd>{{ (session.last_seen_at|string)[:19]|replace('T', ' ') }}</dd>
+      {% if session.output_tokens %}<dt>Tokens</dt><dd>out {{ "{:,}".format(session.output_tokens) }} · cache {{ "{:,}".format(session.cache_read_tokens) }}</dd>{% endif %}
+      <dt>Session id</dt><dd>{{ session.session_id }}</dd>
+      <dt>Hub</dt><dd>{{ session.hub_id }}</dd>
+    </dl>
+
+    <div class="actions-row" id="actions-{{ session.session_id }}" data-tmux="{{ session.tmux_session or '' }}" data-cwd="{{ session.cwd }}">
+      {% if session.pending_tool and session.tmux_session %}
+      <button type="button" class="btn btn-approve approve-btn" data-always="0">Approve</button>
+      {% if session.pending_always_label %}<button type="button" class="btn btn-always always-btn" data-always="1" title="{{ session.pending_always_label }}">Always</button>{% endif %}
+      {% endif %}
+      {% if session.status == 'stopped' %}
+      <a class="btn" href="/?session={{ session.session_id }}">View in workspace</a>
+      {% elif session.tmux_session %}
+      <a class="btn" href="{{ terminal_url }}/?attach={{ session.tmux_session }}" target="_blank"><svg class="icon"><use href="#i-external"/></svg>Terminal in a new tab</a>
+      {% if not session.parent_session_id %}<button type="button" id="end-session" class="btn btn-danger"><svg class="icon"><use href="#i-power"/></svg>End session</button>{% endif %}
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Events</h2>
+    <ul class="timeline timeline-page" id="event-timeline">
+      {% for e in events %}
+      <li>
+        <time datetime="{{ e.created_at }}">{{ (e.created_at|string)[:19]|replace('T', ' ') }}</time>
+        <span class="ev {% if e.event_type == 'PreToolUse' %}ev-pre{% elif e.event_type == 'PostToolUse' %}ev-post{% elif e.event_type == 'PostToolUseFailure' %}ev-fail{% elif e.event_type == 'UserPromptSubmit' %}ev-user{% elif e.event_type in ('Stop', 'StopFailure', 'Interrupt') %}ev-stop{% else %}ev-start{% endif %}">
+          {%- if e.event_type in ('PreToolUse', 'PostToolUse', 'PostToolUseFailure') -%}{{ e.tool_name or 'Tool' }}{% if e.event_type == 'PostToolUse' %} done{% elif e.event_type == 'PostToolUseFailure' %} failed{% endif %}
+          {%- elif e.event_type == 'UserPromptSubmit' -%}Prompt
+          {%- elif e.event_type in ('Stop', 'StopFailure', 'Interrupt') -%}Idle
+          {%- elif e.event_type == 'SessionStart' -%}Started
+          {%- else -%}{{ e.event_type }}{%- endif -%}
+        </span>
+        <span class="sum">{{ e.summary or '—' }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if not events %}<div class="timeline-empty">No events recorded.</div>{% endif %}
+    {% if events | length >= limit %}
+    <div class="load-more"><a class="btn" href="/sessions/{{ session.session_id }}?offset={{ offset + limit }}&limit={{ limit }}">Older events</a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const H = window.AgentHub;
+  const sessionId = {{ session.session_id|tojson }};
+  const actions = document.getElementById('actions-' + sessionId);
+  document.getElementById('end-session')?.addEventListener('click', async () => {
+    try {
+      if (await H.endSession(sessionId, document.querySelector('.session-head h1').textContent, actions.dataset.tmux)) location.reload();
+    } catch (e) { H.toast(e.message, 'error'); }
+  });
+
+  function eventClass(type) {
+    return {PreToolUse: 'ev-pre', PostToolUse: 'ev-post', PostToolUseFailure: 'ev-fail', UserPromptSubmit: 'ev-user', Stop: 'ev-stop', StopFailure: 'ev-stop', Interrupt: 'ev-stop'}[type] || 'ev-start';
+  }
+  function eventVerb(data) {
+    const tn = data.tool_name || 'Tool';
+    switch (data.event_type) {
+      case 'PreToolUse': return tn;
+      case 'PostToolUse': return tn + ' done';
+      case 'PostToolUseFailure': return tn + ' failed';
+      case 'UserPromptSubmit': return 'Prompt';
+      case 'Stop': case 'StopFailure': case 'Interrupt': return 'Idle';
+      case 'SessionStart': return 'Started';
+      default: return data.event_type;
+    }
+  }
+
+  async function approve(always, btn) {
+    btn.classList.add('is-busy');
+    btn.textContent = 'Sending…';
+    try {
+      const data = await H.api('POST', `/api/sessions/${sessionId}/approve` + (always ? '?always=true' : ''));
+      if (!data.ok) throw new Error(data.detail || 'Approve failed');
+      H.toast('Approval sent to the terminal', 'success');
+      renderApprove(null);
+      document.getElementById('pending-' + sessionId)?.remove();
+    } catch (e) {
+      H.toast(e.message, 'error');
+      btn.classList.remove('is-busy');
+      btn.textContent = always ? 'Always' : 'Approve';
+    }
+  }
+
+  function renderApprove(pendingTool, hasAlways, alwaysLabel) {
+    actions.querySelectorAll('.approve-btn, .always-btn').forEach(el => el.remove());
+    if (!pendingTool || !actions.dataset.tmux) return;
+    const a = document.createElement('button');
+    a.type = 'button'; a.className = 'btn btn-approve approve-btn'; a.textContent = 'Approve';
+    a.addEventListener('click', () => approve(false, a));
+    actions.prepend(a);
+    if (hasAlways !== false) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn btn-always always-btn'; b.textContent = 'Always';
+      if (alwaysLabel) b.title = alwaysLabel;
+      b.addEventListener('click', () => approve(true, b));
+      a.after(b);
+    }
+  }
+  actions.querySelectorAll('.approve-btn, .always-btn').forEach(btn => btn.addEventListener('click', () => approve(btn.dataset.always === '1', btn)));
+
+  window.onWsMessage = data => {
+    if (data.session_id !== sessionId) return;
+    if (data.type === 'session_deleted') { location.replace('/'); return; }
+    if (data.type === 'session_ended') { location.reload(); return; }
+    if (data.type === 'pending') {
+      if (data.tmux_session !== undefined) actions.dataset.tmux = data.tmux_session || '';
+      renderApprove(data.pending_tool, data.has_always, data.always_label);
+      const dot = document.getElementById('dot-' + sessionId);
+      const state = document.getElementById('state-' + sessionId);
+      if (dot) dot.className = 'dot ' + (data.pending_tool ? 'dot-waiting' : 'dot-active');
+      if (state) state.textContent = data.pending_tool ? 'Waiting' : 'Active';
+      return;
+    }
+    if (data.type !== 'event') return;
+    const timeline = document.getElementById('event-timeline');
+    document.querySelector('.timeline-empty')?.remove();
+    const li = document.createElement('li');
+    const now = new Date();
+    li.innerHTML = `<time>${now.toISOString().slice(0, 19).replace('T', ' ')}</time><span class="ev ${eventClass(data.event_type)}">${H.escapeHtml(eventVerb(data))}</span><span class="sum">${H.escapeHtml(data.summary || '—')}</span>`;
+    timeline.prepend(li);
+    const dot = document.getElementById('dot-' + sessionId);
+    if (dot && data.status) dot.className = 'dot dot-' + data.status;
+  };
+})();
+</script>
+{% endblock %}

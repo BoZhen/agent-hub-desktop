@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Monitor — Agent Hub{% endblock %}
+{% block page_title %}Monitor{% endblock %}
+{% block page_actions %}<span class="badge" id="agent-status-pill">checking…</span>{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="chat" id="chat-pane">
+    <div class="chat-log" id="chat-log">
+      <div class="chat-hint">
+        Monitor is a read-only assistant over the Hub database. It can list sessions, search events, and summarise activity. It never changes state.<br>
+        Try <code>how many sessions are active?</code> or <code>find recent Bash events that ran git</code>.
+      </div>
+    </div>
+    <form id="chat-form" class="chat-form">
+      <textarea id="chat-input" rows="2" placeholder="Ask Monitor. Enter sends, Shift+Enter adds a line."></textarea>
+      <button id="chat-send" type="submit" class="btn btn-primary">Send</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+  const H = window.AgentHub;
+  const chatLog = document.getElementById('chat-log');
+  const chatInput = document.getElementById('chat-input');
+  const chatSend = document.getElementById('chat-send');
+  const chatForm = document.getElementById('chat-form');
+  const statusPill = document.getElementById('agent-status-pill');
+  let history = [];
+
+  fetch('/api/agent/status').then(r => r.json()).then(s => {
+    statusPill.textContent = s.configured ? s.model : 'not configured';
+    statusPill.classList.toggle('badge-danger', !s.configured);
+  }).catch(() => { statusPill.textContent = 'offline'; statusPill.classList.add('badge-danger'); });
+
+  function appendMessage(role, content) {
+    const wrap = document.createElement('div');
+    if (role === 'user') { wrap.className = 'msg-user'; wrap.textContent = content; }
+    else if (role === 'assistant') { wrap.className = 'msg-assistant'; wrap.innerHTML = H.renderMarkdown(content); }
+    else if (role === 'tool-trace') { wrap.className = 'msg-trace'; wrap.textContent = content; }
+    else { wrap.className = 'msg-error'; wrap.textContent = content; }
+    chatLog.querySelector('.chat-hint')?.remove();
+    chatLog.appendChild(wrap);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    return wrap;
+  }
+
+  async function send() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    appendMessage('user', text);
+    chatInput.value = '';
+    chatInput.disabled = true; chatSend.disabled = true;
+    const placeholder = appendMessage('assistant', '_thinking…_');
+    try {
+      const data = await H.api('POST', '/api/agent/chat', {message: text, history});
+      placeholder.remove();
+      if ((data.tool_trace || []).length) {
+        appendMessage('tool-trace', data.tool_trace.map(t => `${t.name}(${JSON.stringify(t.args)})`).join('  →  '));
+      }
+      appendMessage('assistant', data.reply);
+      history = data.history || history;
+    } catch (e) {
+      placeholder.remove();
+      appendMessage('error', e.message);
+    } finally {
+      chatInput.disabled = false; chatSend.disabled = false; chatInput.focus();
+    }
+  }
+
+  chatForm.addEventListener('submit', ev => { ev.preventDefault(); send(); });
+  chatInput.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); send(); } });
+  chatInput.focus();
+})();
+</script>
+{% endblock %}

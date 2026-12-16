@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark light">
+<title>Terminal</title>
+<link rel="preload" href="/static/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/vendor/xterm/xterm.min.css?v=__V__">
+<link rel="stylesheet" href="/static/terminal.css?v=__V__">
+<script src="/static/themes.js?v=__V__"></script>
+<script>WebTerminalThemes.bootstrap();</script>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<header class="strip" id="strip" hidden>
+  <span class="strip-session" id="strip-session">Terminal</span>
+  <span class="strip-conn" id="strip-conn" data-clickable="0"><span class="dot" id="conn-dot" data-state="connecting"></span><span id="conn-label">Connecting</span></span>
+  <span class="strip-spacer"></span>
+  <button type="button" class="btn icon" id="btn-search" title="Find (Ctrl+Shift+F)" aria-label="Find in terminal" aria-pressed="false"><svg class="i"><use href="#i-search"/></svg></button>
+  <div class="popover-host">
+    <button type="button" class="btn" id="btn-theme" aria-haspopup="true" aria-expanded="false" title="Theme"><svg class="i"><use href="#i-contrast"/></svg><span id="theme-label">Graphite</span></button>
+    <div class="popover" id="theme-panel" role="menu" hidden></div>
+  </div>
+  <button type="button" class="btn icon" id="btn-keys" title="Touch keys" aria-label="Show touch keys" aria-pressed="false"><svg class="i"><use href="#i-keyboard"/></svg></button>
+</header>
+
+<main class="terminal" id="terminal-host">
+  <div id="terminal" style="height:100%"></div>
+  <div class="search" id="search" hidden>
+    <input id="search-input" type="search" placeholder="Find" aria-label="Find in terminal" autocomplete="off" spellcheck="false">
+    <span class="search-count" id="search-count"></span>
+    <button type="button" class="btn icon" id="search-prev" title="Previous (Shift+Enter)" aria-label="Previous match"><svg class="i"><use href="#i-chevron-up"/></svg></button>
+    <button type="button" class="btn icon" id="search-next" title="Next (Enter)" aria-label="Next match"><svg class="i"><use href="#i-chevron-down"/></svg></button>
+    <button type="button" class="btn icon" id="search-close" title="Close (Esc)" aria-label="Close find"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+</main>
+
+<div class="keybar" id="keys" hidden></div>
+<div class="fullkb" id="fullkb" hidden></div>
+<button type="button" class="showkb" id="showkb" hidden aria-label="Show keyboard"><svg class="i"><use href="#i-keyboard"/></svg></button>
+
+<script src="/static/vendor/xterm/xterm.min.js?v=__V__"></script>
+<script src="/static/vendor/xterm/addon-fit.min.js?v=__V__"></script>
+<script src="/static/vendor/xterm/addon-web-links.min.js?v=__V__"></script>
+<script src="/static/vendor/xterm/addon-webgl.min.js?v=__V__"></script>
+<script src="/static/vendor/xterm/addon-unicode11.min.js?v=__V__"></script>
+<script src="/static/vendor/xterm/addon-search.min.js?v=__V__"></script>
+<script src="/static/vendor/xterm/addon-clipboard.min.js?v=__V__"></script>
+<script src="/static/terminal.js?v=__V__"></script>
+<script src="/static/keys.js?v=__V__"></script>
+</body>
+</html>

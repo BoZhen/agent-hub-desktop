@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Agent Hub
+Comment=Manage CLI sessions, terminals and files
+Comment[zh_CN]=管理 AI 编程会话、终端和文件
+Exec=/opt/agent-hub-desktop/agent-hub-desktop
+TryExec=/opt/agent-hub-desktop/agent-hub-desktop
+Icon=io.github.BoZhen.AgentHub
+StartupWMClass=agent-hub-desktop
+Terminal=false
+Categories=Development;
+Keywords=AI;Agent;Terminal;Claude;Codex;tmux;

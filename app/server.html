@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>连接服务器</title>
+  <link rel="stylesheet" href="desktop.css">
+  <script defer src="server.js"></script>
+</head>
+<body class="server">
+  <main>
+    <header>
+      <img src="icon.png" width="38" height="38" alt="">
+      <div><h1>连接服务器</h1><p id="current"></p></div>
+    </header>
+    <form>
+      <fieldset>
+        <legend>工作台位置</legend>
+        <label><input type="radio" name="mode" value="local" id="local">本机</label>
+        <label><input type="radio" name="mode" value="remote" id="remote">远程服务器</label>
+      </fieldset>
+      <label for="url">远程工作台地址</label>
+      <input id="url" placeholder="http://主机地址:7800" autocomplete="off" spellcheck="false" maxlength="512" aria-describedby="hint">
+      <p id="hint"></p>
+      <p id="message" role="status"></p>
+      <footer>
+        <button id="cancel" type="button">取消</button>
+        <button id="connect" class="primary" type="submit">保存并连接</button>
+      </footer>
+    </form>
+  </main>
+</body>
+</html>

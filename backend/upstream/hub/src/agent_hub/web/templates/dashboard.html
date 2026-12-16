@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% from "_session_card.html" import session_card %}
+{% from "_macros.html" import brand_mark %}
+{% block title %}Agent Hub{% endblock %}
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="shell" id="shell">
+  {# A hidden sidebar and a dragged width are applied before the first paint, so nothing jumps. #}
+  <script>try {
+    const shell = document.getElementById('shell');
+    if (localStorage.getItem('agentHubSidebar') === 'hidden') shell.classList.add('is-sidebar-hidden');
+    const w = Number(localStorage.getItem('agentHubSidebarWidth'));
+    if (w) shell.style.setProperty('--sidebar-w', Math.round(Math.max(220, Math.min(w, 560, innerWidth * 0.45))) + 'px');
+  } catch (_) {}</script>
+  <header class="topbar">
+    <button type="button" class="btn btn-ghost icon-btn desktop-only" id="sidebar-toggle" data-action="toggle-sidebar" aria-controls="sidebar" aria-expanded="true" title="Hide sidebar"><svg class="icon"><use href="#i-sidebar"/></svg></button>
+    <a class="brand" href="/">{{ brand_mark() }}Agent Hub</a>
+    {# Shown only while the live connection is down. #}
+    <span class="conn" id="ws-conn" hidden><span class="dot dot-danger" id="ws-dot"></span><span id="ws-label">Reconnecting</span></span>
+    <div class="stats">
+      <span class="stat stat-active{% if not stats.active_sessions %} is-zero{% endif %}" id="stat-active-wrap"><span class="dot dot-active"></span><strong id="stat-active">{{ stats.active_sessions }}</strong> active</span>
+      <span class="stat{% if not stats.waiting_sessions %} is-zero{% endif %}" id="stat-waiting-wrap"><span class="dot dot-waiting"></span><strong id="stat-waiting">{{ stats.waiting_sessions }}</strong> waiting</span>
+    </div>
+    <span class="topbar-spacer"></span>
+    <div class="topbar-actions">
+      {% if desktop %}
+      <a class="btn btn-ghost" href="/desktop/server" target="_blank" rel="noopener" title="Connect to a remote Agent Hub">Connect</a>
+      <a class="btn btn-ghost" href="/desktop/setup" target="_blank" rel="noopener" title="Manage local CLI integrations">CLI setup</a>
+      {% endif %}
+      <div style="position:relative">
+        <button type="button" class="btn btn-ghost" id="theme-button" aria-haspopup="true" aria-expanded="false" title="Theme"><svg class="icon"><use href="#i-contrast"/></svg><span id="theme-label" class="desktop-only">Graphite</span></button>
+        <div class="popover theme-panel" id="theme-panel" hidden style="right:0;top:34px"></div>
+      </div>
+      <div style="position:relative">
+        <button type="button" class="btn btn-ghost icon-btn" id="utility-button" aria-haspopup="true" aria-expanded="false" aria-label="More"><svg class="icon"><use href="#i-more"/></svg></button>
+        <div class="popover" id="utility-menu" hidden style="right:0;top:34px">
+          <a class="menu-item" href="/agent"><svg class="icon"><use href="#i-chat"/></svg>Monitor assistant</a>
+          <a class="menu-item" href="/api/docs" target="_blank"><svg class="icon"><use href="#i-book"/></svg>API reference</a>
+          <div class="menu-sep"></div>
+          <button type="button" class="menu-item" data-action="restart-all" data-tool="claude" title="Each running Claude Code CLI exits and resumes its conversation, so it runs the version installed now"><svg class="icon"><use href="#i-refresh"/></svg>Restart Claude sessions</button>
+          <button type="button" class="menu-item" data-action="restart-all" data-tool="codex" title="Each running Codex CLI exits and resumes its conversation, so it runs the version installed now"><svg class="icon"><use href="#i-refresh"/></svg>Restart Codex sessions</button>
+          {% if pi_available %}<button type="button" class="menu-item" data-action="restart-all" data-tool="pi" title="Each running pi exits and resumes its session, so it runs the version installed now"><svg class="icon"><use href="#i-refresh"/></svg>Restart pi sessions</button>{% endif %}
+          {% if opencode_available|default(false) %}<button type="button" class="menu-item" data-action="restart-all" data-tool="opencode" title="Each running opencode exits and reopens its session, so it runs the version installed now"><svg class="icon"><use href="#i-refresh"/></svg>Restart opencode sessions</button>{% endif %}
+          {% if kimi_available|default(false) %}<button type="button" class="menu-item" data-action="restart-all" data-tool="kimi" title="Each running Kimi Code exits and resumes its session, so it runs the version installed now"><svg class="icon"><use href="#i-refresh"/></svg>Restart Kimi sessions</button>{% endif %}
+          <div class="menu-sep"></div>
+          <button type="button" class="menu-item danger" data-action="clear-stopped"><svg class="icon"><use href="#i-trash"/></svg>Clear ended sessions</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sidebar-resizer desktop-only" id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-controls="sidebar" aria-label="Resize the sidebar" title="Drag to resize; double-click for the default width" tabindex="0"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Sessions">
+    <div class="sidebar-tools">
+      <label class="input-icon"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="session-search" type="search" placeholder="Filter" aria-label="Filter sessions" title="Filter sessions (Ctrl+K)" autocomplete="off"></label>
+      {# A CLI's filter shows while the CLI is installed or any session of it is listed: an update that briefly removes the binary must not hide its sessions' filter. #}
+      {% set has = namespace(pi=false, opencode=false, kimi=false) %}
+      {% for s in sessions %}{% set t = s.tool or '' %}{% if t.startswith('pi') %}{% set has.pi = true %}{% elif t.startswith('opencode') %}{% set has.opencode = true %}{% elif t.startswith('kimi') %}{% set has.kimi = true %}{% endif %}{% endfor %}
+      <div class="segmented" role="group" aria-label="Tool"><button type="button" data-tool-filter="all" class="is-active">All</button><button type="button" data-tool-filter="claude">Claude</button><button type="button" data-tool-filter="codex">Codex</button>{% if pi_available or has.pi %}<button type="button" data-tool-filter="pi">pi</button>{% endif %}{% if opencode_available|default(false) or has.opencode %}<button type="button" data-tool-filter="opencode">opencode</button>{% endif %}{% if kimi_available|default(false) or has.kimi %}<button type="button" data-tool-filter="kimi">Kimi</button>{% endif %}</div>
+    </div>
+    <div class="sidebar-scroll">
+      <section class="attention" id="needs-section" hidden>
+        <div class="attention-head"><span class="dot dot-waiting"></span>Needs your action<span class="count" id="needs-count">0</span></div>
+        <div id="needs-list"></div>
+      </section>
+
+      {# Rows are rendered flat; workspace.js groups them by project and
+         orders live, idle and ended sessions inside each group. #}
+      <div id="session-panel">
+        {% for s in sessions %}{{ session_card(s, terminal_url) }}{% endfor %}
+      </div>
+      <div class="sidebar-empty" id="panel-empty"{% if sessions %} hidden{% endif %}><strong>No sessions yet</strong>Start one below. Sessions launched from a terminal show up here as soon as their hooks report in.</div>
+    </div>
+    <footer class="sidebar-foot">
+      <button type="button" class="btn btn-primary" id="btn-new-claude" data-action="new-session"><svg class="icon"><use href="#i-plus"/></svg>New session</button>
+    </footer>
+  </aside>
+
+  <section class="workspace" aria-label="Terminal">
+    <div class="tabbar">
+      <div class="tabs" id="workspace-tabs" role="tablist" aria-label="Open sessions"></div>
+      <div class="tab-context" id="tab-context"><span id="preview-model" hidden></span><span id="preview-cwd"></span></div>
+      <div class="tabbar-end">
+        <button type="button" class="btn btn-ghost icon-btn" id="preview-detail" data-action="inspect-current" title="Session details" hidden><svg class="icon"><use href="#i-info"/></svg></button>
+        <a class="btn btn-ghost icon-btn" id="preview-standalone" href="#" target="_blank" title="Open in a new tab" hidden><svg class="icon"><use href="#i-external"/></svg></a>
+        <button type="button" class="btn btn-ghost icon-btn" id="preview-folder" data-action="open-folder" title="Browse this session's folder" aria-pressed="false" hidden><svg class="icon"><use href="#i-folder"/></svg></button>
+      </div>
+    </div>
+    <div class="mobile-strip">
+      <button type="button" class="btn btn-ghost" data-action="mobile-sessions"><svg class="icon"><use href="#i-chevron-left"/></svg>Sessions</button>
+      <span class="dot dot-stopped" id="terminal-status-dot"></span>
+      <span class="strip-name" id="preview-name">No session</span>
+      <button type="button" class="btn btn-ghost icon-btn" data-action="inspect-current" aria-label="Session details"><svg class="icon"><use href="#i-info"/></svg></button>
+    </div>
+    <div class="stage" id="preview-pane" data-conn="idle">
+      <div class="stage-empty" id="preview-empty">
+        <div>
+          <h2>Pick a session</h2>
+          {% if desktop and not (claude_available or codex_available or pi_available or opencode_available or kimi_available) %}
+          <p>Start a local shell now. After installing an AI CLI, open CLI setup to connect it.</p>
+          {% else %}
+          <p>Its terminal opens here, exactly as it runs inside tmux.</p>
+          {% endif %}
+          <button type="button" class="btn" data-action="new-session"><svg class="icon"><use href="#i-plus"/></svg>New session</button>
+        </div>
+      </div>
+      <div class="stage-frames hidden" id="stage-frames"></div>
+      <div class="stage-status"><span id="stage-status-text"></span></div>
+      <aside class="drawer" id="inspector" aria-label="Session details" aria-hidden="true">
+        <div class="drawer-head"><span class="drawer-title" id="inspector-title">Details</span><button type="button" class="btn btn-ghost icon-btn btn-rename" id="inspector-rename" data-action="rename-current" title="Rename" hidden><svg class="icon"><use href="#i-edit"/></svg></button><button type="button" class="btn btn-ghost icon-btn" data-action="close-inspector" aria-label="Close details"><svg class="icon"><use href="#i-x"/></svg></button></div>
+        <div class="drawer-body" id="inspector-body"></div>
+      </aside>
+      {# A file path clicked in a terminal, shown by web-file-manager. #}
+      <aside class="drawer drawer-file" id="file-preview" tabindex="-1" aria-label="File preview" aria-hidden="true">
+        <div class="drawer-head"><span class="drawer-title" id="file-preview-title"></span><a class="btn btn-ghost icon-btn" id="file-preview-open" href="#" target="_blank" rel="noopener" title="Open in a new tab"><svg class="icon"><use href="#i-external"/></svg></a><button type="button" class="btn btn-ghost icon-btn" data-action="close-file-preview" aria-label="Close preview"><svg class="icon"><use href="#i-x"/></svg></button></div>
+        <iframe class="file-frame" id="file-preview-frame" title="File preview"></iframe>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="modal-new" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="nc-title">
+    <h2 id="nc-title">New session</h2>
+    <div class="field">
+      <label>Tool</label>
+      {# Three choices fill a row; two or four go in rows of two. #}
+      {% set tool_count = 2 + (1 if claude2_available else 0) + (1 if claude3_available|default(false) else 0) + (1 if pi_available|default(false) else 0) + (1 if opencode_available|default(false) else 0) + (1 if kimi_available|default(false) else 0) %}
+      <div class="choice-grid{% if tool_count in (2, 4) %} choice-grid-2{% endif %}" id="nc-tools">
+        {% if not desktop or claude_available %}
+        <button type="button" class="choice" data-tool="claude" title="claude">Claude Code</button>
+        {% if claude2_available %}<button type="button" class="choice" data-tool="claude2" title="claude on the second account (its own CLAUDE_CONFIG_DIR)">Claude Code (account 2)</button>{% endif %}
+        {% if claude3_available|default(false) %}<button type="button" class="choice" data-tool="claude3" title="claude on the third account (its own CLAUDE_CONFIG_DIR)">Claude Code (account 3)</button>{% endif %}
+        {% endif %}
+        {% if not desktop or codex_available %}<button type="button" class="choice" data-tool="codex" title="codex">Codex</button>{% endif %}
+        {% if pi_available %}<button type="button" class="choice" data-tool="pi" title="pi">pi</button>{% endif %}
+        {% if opencode_available|default(false) %}<button type="button" class="choice" data-tool="opencode" title="opencode --standalone (a private server, so the Hub plugin knows its tmux)">opencode</button>{% endif %}
+        {% if kimi_available|default(false) %}<button type="button" class="choice" data-tool="kimi" title="kimi">Kimi Code</button>{% endif %}
+        {% if desktop %}<button type="button" class="choice" data-tool="" title="Open a local terminal without an agent">Shell</button>{% endif %}
+      </div>
+      {% if desktop %}<p class="field-hint">Shell opens a terminal without an agent. Use CLI setup to enable session tracking for installed tools.</p>{% else %}
+      <p class="field-hint">Default model. Approvals follow your own Claude and Codex settings. Codex asks once before working in a directory it has not seen.{% if pi_available %} pi runs tools without asking.{% endif %}{% if opencode_available|default(false) %} opencode follows its own permissions setting; by default it asks only before reading .env files.{% endif %}{% if kimi_available|default(false) %} Kimi Code asks before running commands and changing files.{% endif %}</p>
+      {% endif %}
+    </div>
+    <div class="field">
+      <label for="nc-display">Agent session name</label>
+      <input class="input" id="nc-display" type="text" placeholder="Optional" maxlength="80" autocomplete="off">
+      <p class="field-hint">Shown in the Hub instead of the tmux session name. You can rename it any time.</p>
+    </div>
+    <div class="field">
+      <label for="nc-name">tmux session name</label>
+      <input class="input mono" id="nc-name" type="text" placeholder="Leave empty to generate one" autocomplete="off" spellcheck="false">
+      <p class="field-hint">Fixed once created: the Hub and the terminal find the session by it. Letters, digits, - and _.</p>
+    </div>
+    <div class="field">
+      <label for="nc-path">Working directory</label>
+      <input class="input mono" id="nc-path" type="text" placeholder="/absolute/path" autocomplete="off" spellcheck="false">
+      <div class="dir-head" style="margin-top:6px">
+        <div class="crumbs" id="nc-breadcrumb"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="nc-mkdir" title="Create a folder here and pick it"><svg class="icon"><use href="#i-folder-plus"/></svg>New folder</button>
+      </div>
+      <div class="dirlist" id="nc-dir-list"></div>
+    </div>
+    <div class="form-error" id="nc-error" hidden></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="nc-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="nc-create">Create session</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/workspace.js?v={{ static_v() }}"></script>
+{% endblock %}

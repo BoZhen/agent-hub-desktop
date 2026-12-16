@@ -1,0 +1,24 @@
+{
+  "commit": "a1bd1137a2cdc9d14fe17371b6978faf577e6567",
+  "worktree": false,
+  "files": {
+    "static/fonts/JetBrainsMono-Bold.woff2": "c503cc5ec5f8b2c7666b7ecda1adf44bd45f2e6579b2eba0fc292150416588a2",
+    "static/fonts/JetBrainsMono-Italic.woff2": "cb6a1b246318ed3885d7dffa14a2609297fe80e9b8e500bea33b52fa312a36a4",
+    "static/fonts/JetBrainsMono-Regular.woff2": "a9cb1cd82332b23a47e3a1239d25d13c86d16c4220695e34b243effa999f45f2",
+    "static/fonts/OFL.txt": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
+    "static/index.html": "8c5dc8a4f27f5a7951b956a071643c42a8ca6c40e2d4c2b24db2a34706101810",
+    "static/keys.js": "6df247ea0f44e6af99a6570f58ed93b898d4cab347de070c0437649bfa16d482",
+    "static/terminal.css": "e905468bc86270f3fcffabdecf67cde9f5cfe42161aa003a37dcf9df0b0bd812",
+    "static/terminal.js": "9ad4b1ad1f5a3e5faed8db020daa4670c3f884d39f11f4cb8c5143bfa4eba793",
+    "static/themes.js": "d7ebdff654922e0aeaf59a81492c9b378355973b34fee3156669737b6b6dd860",
+    "static/vendor/xterm/addon-clipboard.min.js": "2a4fbd8c4dd8466b31dbc509d7d5db01dc8a0163725add6d6b885d6657e8b14f",
+    "static/vendor/xterm/addon-fit.min.js": "a6a7bbb33569f16aa3e18d71425e34d035fc89a0b7e8cba084f8855f91aa38f1",
+    "static/vendor/xterm/addon-search.min.js": "b6200b81b2e8175dd9b493b9402df64cd3cedc803c41e5916ad20c943c6ea70d",
+    "static/vendor/xterm/addon-unicode11.min.js": "ceef23fa0b052b6e25f309162ea20419d77214dafdc8fd72f0cb09dc05fcd0d3",
+    "static/vendor/xterm/addon-web-links.min.js": "aad032d7f5ad1038c7b5295617cf84f6e8ebdb1218efaa427218302ce0d2ae3b",
+    "static/vendor/xterm/addon-webgl.min.js": "65e1ca073a911a28508b9f1ebbb6143ec23d013d50f7b31f14fff8b86b80e296",
+    "static/vendor/xterm/xterm.min.css": "f7f724aea2bb620a6482bfb8e4bdecfae1152b0c7facef55fbda61f3b6cfedb2",
+    "static/vendor/xterm/xterm.min.js": "4196e242ef1cf4c2adead8d97f4a772a69576076f70b095e004b4abbb049e7bf",
+    "webterminald.py": "abfc9f80996be8d63fad2eb22b85f242366c8224caf0fd98503b862eb7ab9a92"
+  }
+}

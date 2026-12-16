@@ -1,0 +1,165 @@
+/* Web Terminal — the one stylesheet.
+   Colours come from the twelve --wt-* tokens themes.js sets on <html>. The
+   Graphite values below only cover the instant before that script runs. */
+
+:root {
+  --wt-bg: #071019; --wt-panel: #121821; --wt-panel2: #18212b; --wt-key: #1f2a36; --wt-border: #344256;
+  --wt-text: #e6edf5; --wt-muted: #a5b3c2; --wt-brand: #5cc8ff; --wt-running: #67b7ff; --wt-waiting: #f3b94e;
+  --wt-danger: #e06c75; --wt-approve: #4ec98f;
+  --wt-mono: "JetBrains Mono", "Cascadia Mono", "Fira Code", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --wt-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --wt-fs-1: 12px;
+  --wt-fs-2: 13px;
+  --wt-strip-h: 32px;
+  --wt-radius: 6px;
+}
+
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: block; src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: italic; font-weight: 400; font-display: block; src: url("fonts/JetBrainsMono-Italic.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: block; src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2"); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* The page never scrolls itself; without this a downward drag at the top
+   would be taken as pull-to-refresh on mobile Chrome. */
+html, body { height: 100%; overscroll-behavior: none; }
+body {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--wt-bg); color: var(--wt-text);
+  font: var(--wt-fs-2)/1.4 var(--wt-sans);
+  touch-action: manipulation; -webkit-text-size-adjust: 100%;
+}
+[hidden] { display: none !important; }
+svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+/* ---------------------------------------------------------------- */
+/* Status strip (standalone only; the embedding page owns this state) */
+/* ---------------------------------------------------------------- */
+.strip {
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  height: var(--wt-strip-h); padding: 0 6px 0 12px;
+  background: var(--wt-panel); border-bottom: 1px solid var(--wt-border);
+  user-select: none;
+}
+.strip-session { min-width: 0; font: 500 var(--wt-fs-2)/1 var(--wt-mono); color: var(--wt-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.strip-conn { display: inline-flex; align-items: center; gap: 6px; color: var(--wt-muted); font-size: var(--wt-fs-1); white-space: nowrap; border-radius: var(--wt-radius); padding: 2px 6px; margin-left: -6px; }
+.strip-conn[data-clickable="1"] { cursor: pointer; }
+.strip-conn[data-clickable="1"]:hover { background: var(--wt-panel2); color: var(--wt-text); }
+.strip-spacer { flex: 1; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--wt-muted); flex-shrink: 0; }
+.dot[data-state="connected"] { background: var(--wt-approve); }
+.dot[data-state="connecting"], .dot[data-state="reconnecting"] { background: var(--wt-waiting); }
+.dot[data-state="disconnected"] { background: var(--wt-danger); }
+body.embed .strip { display: none; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
+  border: 1px solid transparent; border-radius: var(--wt-radius);
+  background: transparent; color: var(--wt-muted);
+  font: inherit; font-size: var(--wt-fs-1); cursor: pointer; white-space: nowrap;
+  transition: background .12s ease, color .12s ease;
+}
+.btn:hover { background: var(--wt-panel2); color: var(--wt-text); }
+.btn:focus-visible { outline: 2px solid var(--wt-brand); outline-offset: 1px; }
+.btn[aria-pressed="true"], .btn[aria-expanded="true"] { background: var(--wt-key); color: var(--wt-text); border-color: var(--wt-border); }
+.btn.icon { width: 26px; padding: 0; justify-content: center; }
+
+/* Popover (theme picker) */
+.popover-host { position: relative; }
+.popover {
+  position: absolute; right: 0; top: 30px; z-index: 30; min-width: 196px; padding: 6px;
+  background: var(--wt-panel); border: 1px solid var(--wt-border); border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+.popover-title { padding: 6px 8px 4px; font-size: 11px; color: var(--wt-muted); }
+.menu-item {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px;
+  border: 0; border-radius: var(--wt-radius); background: transparent; color: var(--wt-text);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.menu-item:hover { background: var(--wt-panel2); }
+.menu-item[aria-checked="true"] { background: var(--wt-key); }
+.menu-item:focus-visible { outline: 2px solid var(--wt-brand); outline-offset: -2px; }
+.swatch { display: inline-flex; gap: 2px; width: 30px; height: 16px; padding: 3px; border-radius: 3px; border: 1px solid var(--wt-border); flex-shrink: 0; }
+.swatch i { flex: 1; border-radius: 1px; }
+
+/* ---------------------------------------------------------------- */
+/* Terminal                                                          */
+/* ---------------------------------------------------------------- */
+.terminal { position: relative; flex: 1; min-height: 0; touch-action: none; }
+.terminal .xterm { height: 100%; }
+body:not(.embed) .terminal { padding: 6px 0 0 8px; }
+
+/* Find box: floats over the terminal so it works embedded too */
+.search {
+  position: absolute; top: 8px; right: 12px; z-index: 20;
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  background: var(--wt-panel); border: 1px solid var(--wt-border); border-radius: var(--wt-radius);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3);
+}
+.search input { width: 180px; height: 22px; padding: 0 6px; border: 0; background: transparent; color: var(--wt-text); font: var(--wt-fs-1) var(--wt-mono); outline: none; }
+.search input::placeholder { color: var(--wt-muted); }
+.search-count { min-width: 4ch; padding: 0 4px; color: var(--wt-muted); font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- */
+/* Touch keys                                                        */
+/* ---------------------------------------------------------------- */
+.keybar {
+  display: flex; flex-wrap: wrap; gap: 3px; align-items: center; flex-shrink: 0;
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  background: var(--wt-panel); border-top: 1px solid var(--wt-border);
+}
+.k, .fk {
+  background: var(--wt-key); color: var(--wt-muted); border: 1px solid var(--wt-border); border-radius: 5px;
+  font: 13px/1 var(--wt-mono); cursor: pointer; user-select: none; white-space: nowrap; text-align: center;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background .12s ease, color .12s ease;
+}
+.k { display: inline-flex; align-items: center; justify-content: center; padding: 6px 9px; min-width: 34px; min-height: 30px; flex-shrink: 0; }
+.k svg.i, .fk svg.i { width: 16px; height: 16px; }
+.k.mod, .fk.mod { color: var(--wt-waiting); border-color: color-mix(in srgb, var(--wt-waiting) 40%, var(--wt-border)); }
+.k.mod.held, .fk.mod.held { background: var(--wt-waiting); color: var(--wt-bg); border-color: var(--wt-waiting); }
+.k.arrow, .fk.arrow { color: var(--wt-running); }
+.k.enter, .fk.enter { color: var(--wt-approve); }
+.k.esc, .fk.esc { color: var(--wt-brand); }
+.k.del, .fk.del { color: var(--wt-danger); }
+.k.toggle, .fk.toggle { color: var(--wt-approve); }
+.k.is-pressed, .fk.is-pressed { background: var(--wt-brand); color: var(--wt-bg); border-color: var(--wt-brand); transition: none; }
+
+.fullkb {
+  flex-shrink: 0; padding: 4px 3px calc(4px + env(safe-area-inset-bottom));
+  background: var(--wt-panel); border-top: 1px solid var(--wt-border);
+}
+.kbrow { display: flex; gap: 3px; margin-bottom: 3px; justify-content: center; }
+.kbrow:last-child { margin-bottom: 0; }
+.fk { flex: 1; min-width: 0; max-width: 42px; padding: 10px 0; font-size: 14px; overflow: hidden; }
+.fk.wide { max-width: none; flex: 1.6; }
+.fk.space { max-width: none; flex: 3; }
+.split { display: none; flex-shrink: 0; }
+
+@media (orientation: portrait) and (min-width: 600px) {
+  .fk { max-width: none; padding: 14px 0; font-size: 16px; }
+}
+@media (orientation: landscape) {
+  .kbrow { justify-content: flex-start; }
+  .fk { max-width: 42px; padding: 5px 0; font-size: 13px; }
+  .fk.wide { max-width: 42px; flex: 1; }
+  .fk.space { max-width: none; }
+  .split { display: block; flex: 1; min-width: 32px; }
+}
+@media (orientation: landscape) and (min-height: 600px) {
+  .fk { padding: 10px 0; font-size: 14px; max-width: 56px; }
+  .fk.wide { max-width: 56px; }
+}
+
+.showkb {
+  position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10;
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 36px;
+  border: 1px solid var(--wt-border); border-radius: var(--wt-radius);
+  background: var(--wt-key); color: var(--wt-approve); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k, .fk, .btn { transition: none; }
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>Agent Hub</title>
+  <link rel="stylesheet" href="desktop.css">
+  <script defer src="start.js"></script>
+</head>
+<body class="start">
+  <main>
+    <img src="icon.png" width="64" height="64" alt="">
+    <h1>Agent Hub</h1>
+    <p id="status" role="status">正在连接本机工作台…</p>
+    <div id="pending" class="track"></div>
+    <a href="?server" target="_blank" rel="noopener" id="server" hidden>连接其他服务器</a>
+    <a class="primary" href="?retry" target="_blank" rel="noopener" id="retry" hidden>重新连接</a>
+  </main>
+</body>
+</html>

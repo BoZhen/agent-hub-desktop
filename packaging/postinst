@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+[ "$1" = configure ] || exit 0
+root=${DPKG_ROOT:-}
+profile=/usr/share/agent-hub-desktop/apparmor-profile
+link="$root/etc/apparmor.d/agent-hub-desktop"
+if [ -d "$root/etc/apparmor.d" ] && command -v apparmor_parser >/dev/null &&
+   apparmor_parser -Q -T "$root$profile" >/dev/null 2>&1; then
+    if [ ! -e "$link" ] && [ ! -L "$link" ]; then
+        ln -s "$profile" "$link"
+    fi
+    if [ -z "$root" ] && [ "$(readlink "$link" || true)" = "$profile" ] &&
+       [ -d /sys/kernel/security/apparmor ] && ! ischroot; then
+        apparmor_parser -r -T "$link"
+    fi
+fi

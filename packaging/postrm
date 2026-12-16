@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+case "$1" in remove|purge|abort-install) ;; *) exit 0 ;; esac
+root=${DPKG_ROOT:-}
+link="$root/etc/apparmor.d/agent-hub-desktop"
+if [ "$(readlink "$link" || true)" = /usr/share/agent-hub-desktop/apparmor-profile ]; then
+    if [ -z "$root" ] && [ -d /sys/kernel/security/apparmor ] && ! ischroot && command -v apparmor_parser >/dev/null; then
+        printf 'profile agent-hub-desktop { }\n' | apparmor_parser -R -T || true
+    fi
+    unlink "$link"
+fi
