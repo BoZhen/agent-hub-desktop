@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -6,6 +7,9 @@ plugins {
 }
 
 val publicId = "com.bozhen.agenthub.mobile"
+// All clients share one release version. Android also needs a monotonic build number.
+val packageJson = rootProject.file("../app/package.json")
+val clientVersion = (JsonSlurper().parse(packageJson) as Map<*, *>)["version"] as String
 
 android {
     namespace = "com.bozhen.agenthub"
@@ -15,8 +19,8 @@ android {
         applicationId = publicId
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = clientVersion
         resValue("string", "launcher_package", publicId)
     }
 

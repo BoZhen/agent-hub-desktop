@@ -4,7 +4,7 @@ Agent Hub 桌面版用于统一管理 AI 编程助手的命令行客户端（CLI
 
 工作台按项目组织会话，集中显示运行状态和待审批的命令。用户可以在多个终端之间切换、回复消息、处理审批，并在终端旁预览生成的文件。桌面版支持管理本机会话，也支持通过 Nebula 或 Tailscale 连接远程工作台。Android 客户端通过手机访问远程会话，支持系统通知、命令审批和通知栏回复。
 
-[下载桌面版](https://github.com/BoZhen/agent-hub-desktop/releases/latest) · [下载 Android 版](https://github.com/BoZhen/agent-hub-desktop/releases/tag/android-v0.1.1) · [版本记录](https://github.com/BoZhen/agent-hub-desktop/releases)
+[下载 macOS、Linux 和 Android 安装包](https://github.com/BoZhen/agent-hub-desktop/releases/latest) · [版本记录](https://github.com/BoZhen/agent-hub-desktop/releases)
 
 ## 界面预览
 
@@ -29,7 +29,7 @@ Agent Hub 桌面版用于统一管理 AI 编程助手的命令行客户端（CLI
 | --- | --- | --- | --- |
 | macOS 13 及以上 | Apple 芯片（ARM64） | [下载 DMG](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-desktop-0.1.6-mac-arm64.dmg) | [SHA-256](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-desktop-0.1.6-mac-arm64.dmg.sha256) |
 | Ubuntu 24.04、KDE neon | x86-64 | [下载 DEB](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-desktop_0.1.6_amd64.deb) | [SHA256SUMS](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/SHA256SUMS) |
-| Android 10 及以上 | 手机、平板 | [下载 APK](https://github.com/BoZhen/agent-hub-desktop/releases/download/android-v0.1.1/agent-hub-android-0.1.1.apk) | [SHA-256](https://github.com/BoZhen/agent-hub-desktop/releases/download/android-v0.1.1/agent-hub-android-0.1.1.apk.sha256) |
+| Android 10 及以上 | 手机、平板 | [下载 APK](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-android-0.1.6.apk) | [SHA-256](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-android-0.1.6.apk.sha256) |
 
 桌面安装包包含 Electron、Python 运行环境、Agent Hub 后端、Web Terminal、Web File Manager、tmux 和本地预览资源。
 
@@ -122,7 +122,7 @@ HTTP 连接仅适用于可信的专用网络。登录文件服务前，请核对
 - **macOS** 使用系统工具校验磁盘映像。打开映像后，按 **⌘Q** 退出旧版，将新版拖至 **应用程序** 文件夹并替换旧版。
 - **Linux** 核对软件包名称、版本和架构后，由系统安装器完成升级。
 
-Android 版通过 [GitHub Releases](https://github.com/BoZhen/agent-hub-desktop/releases) 提供 APK 更新，下载新版后由系统安装器完成升级。独立部署的 Agent Hub Web 服务单独更新。
+Android 版从同一发布页下载 APK，由系统安装器完成升级。独立部署的 Agent Hub Web 服务单独更新。
 
 ## 桌面版数据与配置
 
@@ -213,6 +213,6 @@ codesign --verify --deep --strict --verbose=2 "/Applications/Agent Hub.app"
 
 桌面测试使用 Playwright Core、启用 Chromium 沙箱的同版 Electron 和解包后的 `resources/app` 目录。远程测试使用独立的 HTTP 和 WebSocket 测试服务。本机测试使用临时用户目录和独立的 tmux 套接字。容器测试使用包内的 Python 运行，以解包后的 `resources/backend` 目录为参数。
 
-### 发布
+## 版本发布
 
-在本仓库创建桌面版 GitHub 正式版，标签与应用版本对应（如 `v0.1.6`）。发布附件包括同一版本的 `.deb`、`.dmg`、`.dmg.sha256` 和 `SHA256SUMS`。
+macOS、Linux 和 Android 共用 `app/package.json` 中的版本号。每个版本对应一条 GitHub Release（如 `v0.1.6`），集中提供 DMG、DEB、APK 和校验文件。Android 的构建与签名流程见 [Android 客户端文档](android/README.md#签名与发布)。

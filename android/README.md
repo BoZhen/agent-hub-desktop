@@ -2,7 +2,7 @@
 
 Agent Hub Mobile 是 Agent Hub 的 Android 客户端，支持 Android 10（API 29）及以上版本。应用通过 WebView 显示服务器的 `/m` 页面，通过前台服务订阅会话事件，提供命令审批、完成提醒和通知栏回复。
 
-[下载 APK](https://github.com/BoZhen/agent-hub-desktop/releases/download/android-v0.1.1/agent-hub-android-0.1.1.apk) · [SHA-256 校验文件](https://github.com/BoZhen/agent-hub-desktop/releases/download/android-v0.1.1/agent-hub-android-0.1.1.apk.sha256) · [版本说明](https://github.com/BoZhen/agent-hub-desktop/releases/tag/android-v0.1.1)
+[下载 APK](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-android-0.1.6.apk) · [SHA-256 校验文件](https://github.com/BoZhen/agent-hub-desktop/releases/download/v0.1.6/agent-hub-android-0.1.6.apk.sha256) · [版本说明](https://github.com/BoZhen/agent-hub-desktop/releases/tag/v0.1.6)
 
 ## 连接服务器
 
@@ -36,10 +36,10 @@ Gradle 默认使用官方仓库，可通过 `-PuseMirrors=true` 启用镜像。�
 正式版应用标识为 `com.bozhen.agenthub.mobile`，调试构建使用 `.debug` 后缀。构建输出位于 `app/build/outputs/apk/release/app-release-unsigned.apk`。使用仓库外的发布密钥和 Android SDK 的 [apksigner](https://developer.android.com/tools/apksigner) 完成签名。
 
 ```sh
-apk=agent-hub-android-0.1.1.apk
+apk=agent-hub-android-0.1.6.apk
 apksigner sign --ks "$ANDROID_RELEASE_KEYSTORE" --out "$apk" app/build/outputs/apk/release/app-release-unsigned.apk
 apksigner verify --verbose --print-certs "$apk"
 sha256sum "$apk" > "$apk.sha256"
 ```
 
-后续版本沿用正式版应用标识和签名证书，递增 `versionCode`。APK 及其校验文件在本仓库通过 `android-v<版本号>` 标签发布，桌面版使用独立的 `v<版本号>` 标签。
+Android 的 `versionName` 取自仓库根目录的 [`app/package.json`](../app/package.json)，与 macOS 和 Linux 共用版本号。发布时沿用正式版应用标识和签名证书，递增 `versionCode`，将 APK 及其校验文件与桌面安装包放在同一条 GitHub Release（如 `v0.1.6`）下。
