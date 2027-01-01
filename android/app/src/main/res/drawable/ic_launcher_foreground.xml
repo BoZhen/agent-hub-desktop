@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Hub's mark on the 108 dp adaptive-icon canvas: tmux panes, one holding a
+     prompt and one an amber light. Drawn on the Hub's 24 x 24 grid (templates/
+     _macros.html brand_mark) and scaled by 2.25 into the 54 dp square at the centre,
+     inside the 33 dp safe-zone radius. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:translateX="27"
+        android:translateY="27"
+        android:scaleX="2.25"
+        android:scaleY="2.25">
+        <path
+            android:strokeColor="@color/icon_fg"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M6.7,5 H17.3 A2.2,2.2 0 0 1 19.5,7.2 V16.8 A2.2,2.2 0 0 1 17.3,19 H6.7 A2.2,2.2 0 0 1 4.5,16.8 V7.2 A2.2,2.2 0 0 1 6.7,5 Z M11,5 V19 M11,12 H19.5" />
+        <path
+            android:strokeColor="@color/icon_fg"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M6.6,9.6 L8.4,11.2 L6.6,12.8" />
+        <path
+            android:fillColor="@color/icon_accent"
+            android:strokeColor="@color/icon_fg"
+            android:strokeWidth="1.1"
+            android:pathData="M15.3,6.4 A2.1,2.1 0 1 1 15.3,10.6 A2.1,2.1 0 1 1 15.3,6.4 Z" />
+    </group>
+</vector>

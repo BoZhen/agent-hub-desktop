@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The canvas of the Hub's default Graphite theme, shown before the page has loaded. -->
+    <color name="bg">#0B0F14</color>
+    <!-- The Hub's brand mark: tmux panes on its brand blue, with an amber light. -->
+    <color name="icon_bg">#5CC8FF</color>
+    <color name="icon_fg">#06131B</color>
+    <color name="icon_accent">#F3B94E</color>
+</resources>

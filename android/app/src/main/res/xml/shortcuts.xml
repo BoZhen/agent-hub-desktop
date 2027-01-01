@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the launcher icon to change the server address. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="server"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_server">
+        <intent
+            android:action="com.bozhen.agenthub.SERVER_ADDRESS"
+            android:targetPackage="@string/launcher_package"
+            android:targetClass="com.bozhen.agenthub.MainActivity" />
+    </shortcut>
+</shortcuts>

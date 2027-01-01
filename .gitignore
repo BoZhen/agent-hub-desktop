@@ -36,3 +36,18 @@ session_snapshot/
 .claude/
 .codex/
 .omx/
+
+# Android build products, SDK paths and release keys
+/android/.gradle/
+/android/.kotlin/
+/android/.idea/
+/android/**/build/
+/android/**/local.properties
+/android/**/captures/
+*.iml
+*.apk
+*.aab
+*.idsig
+*.jks
+keystore.properties
+signing.properties

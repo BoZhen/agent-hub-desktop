@@ -8,3 +8,6 @@ backend/upstream/terminal/static/vendor/** -diff
 # Preserve upstream license formatting and unified patch context lines.
 backend/upstream/terminal/static/fonts/OFL.txt whitespace=-blank-at-eol
 packaging/*.patch whitespace=-blank-at-eol
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+android/gradle/wrapper/gradle-wrapper.jar binary

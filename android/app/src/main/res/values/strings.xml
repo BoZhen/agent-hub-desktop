@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Agent Hub Mobile</string>
+    <string name="shortcut_server">Server address</string>
+    <string name="enter_server">Enter your Agent Hub address. Use HTTP only on a trusted private network such as Nebula or Tailscale.</string>
+    <string name="connect">Connect</string>
+    <string name="connecting">Connecting…</string>
+    <string name="bad_address">Enter a server address without credentials, e.g. http://hub.example:7800</string>
+    <string name="verify_failed">Cannot verify Agent Hub</string>
+    <string name="verify_help">Check the address, network and access to /openapi.json. Then reconnect.</string>
+    <string name="unreachable">Cannot reach the Hub</string>
+    <string name="connection_help">%1$s\n\nCheck the server address and your private network, then reconnect.</string>
+    <string name="remember_login">Remember on this phone</string>
+</resources>

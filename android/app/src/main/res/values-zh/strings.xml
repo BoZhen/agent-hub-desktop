@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_server">服务器地址</string>
+    <string name="enter_server">请输入 Agent Hub 工作台地址。仅在 Nebula 或 Tailscale 等可信私有网络中使用 HTTP。</string>
+    <string name="connect">连接</string>
+    <string name="connecting">正在连接…</string>
+    <string name="bad_address">请填写不含账号和密码的服务器地址，如 http://hub.example:7800</string>
+    <string name="verify_failed">无法验证 Agent Hub</string>
+    <string name="verify_help">请检查工作台地址、网络连接及 /openapi.json 的访问权限后重试。</string>
+    <string name="unreachable">工作台连接失败</string>
+    <string name="connection_help">%1$s\n\n请检查服务器地址与私有网络连接后重试。</string>
+    <string name="remember_login">在此设备上记住登录信息</string>
+</resources>
