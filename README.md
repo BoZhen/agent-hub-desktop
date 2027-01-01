@@ -113,7 +113,7 @@ HTTP 连接仅适用于可信的专用网络。登录文件服务前，请核对
 
 ## 应用更新
 
-自 0.1.6 起，桌面版通过 [独立仓库的 GitHub Releases](https://github.com/BoZhen/agent-hub-desktop/releases) 获取更新。0.1.5 及更早版本需手动升级一次。
+桌面版通过 [GitHub Releases](https://github.com/BoZhen/agent-hub-desktop/releases) 获取更新。
 
 应用默认在启动 20 秒后检查更新。一次检查成功后，自动检查间隔为 24 小时，每个新版本提醒一次。在 **帮助 → 检查更新** 中可手动检查新版本，或开启和关闭自动检查。
 
